@@ -115,9 +115,11 @@ export function CalmSite({ site }: { site: Site }) {
         <p className="max-w-[65%] text-[15px] font-extrabold leading-5 tracking-[-0.03em] text-ink md:text-[17px]">
           {profile.name}
         </p>
-        <p className="shrink-0 pt-0.5 text-right text-[10px] font-semibold uppercase leading-4 tracking-[0.16em] text-fog md:text-[11px]">
-          {profile.area}
-        </p>
+        {profile.area ? (
+          <p className="shrink-0 pt-0.5 text-right text-[10px] font-semibold uppercase leading-4 tracking-[0.16em] text-fog md:text-[11px]">
+            {profile.area}
+          </p>
+        ) : null}
       </header>
 
       {banner ? (
@@ -374,9 +376,11 @@ export function CalmSite({ site }: { site: Site }) {
         }`}
       >
         <p className="text-sm font-bold text-ink">{profile.name}</p>
-        <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-fog">
-          {profile.area}
-        </p>
+        {profile.area ? (
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-fog">
+            {profile.area}
+          </p>
+        ) : null}
         <Link
           href="/"
           className="mt-5 inline-flex items-center gap-1.5 rounded-full text-xs font-semibold text-fog underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"

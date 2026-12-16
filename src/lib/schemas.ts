@@ -39,8 +39,8 @@ const optionalTextSchema = (max: number) => z.string().trim().min(1).max(max).op
 
 export const businessProfileSchema = z.object({
   type: businessTypeSchema,
-  name: z.string().trim().min(1).max(80),
-  area: z.string().trim().min(1).max(80),
+  name: z.string().trim().max(80).default(""),
+  area: z.string().trim().max(80).default(""),
   services: z.array(serviceSchema).max(12).default([]),
   hours: z.array(hoursEntrySchema).max(7).default([]),
   phone: optionalTextSchema(40),
@@ -124,6 +124,10 @@ export const siteSpecSchema = z
 
 const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase words with hyphens");
 
+export const draftSchema = z.object({
+  step: z.number().int().min(0).max(20).default(0),
+});
+
 export const siteSchema = z
   .object({
     slug: slugSchema.optional(),
@@ -131,12 +135,16 @@ export const siteSchema = z
     profile: businessProfileSchema,
     spec: siteSpecSchema,
     published: z.boolean(),
+    draft: draftSchema.optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
   .superRefine((site, ctx) => {
     if (site.published && !site.slug) {
       ctx.addIssue({ code: "custom", path: ["slug"], message: "Published sites need a slug" });
+    }
+    if (site.published && site.profile.name.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["profile", "name"], message: "Published sites need a name" });
     }
   });
 
@@ -155,4 +163,5 @@ export type SectionCopy = z.infer<typeof sectionCopySchema>;
 export type AboutCopy = z.infer<typeof aboutCopySchema>;
 export type Banner = z.infer<typeof bannerSchema>;
 export type SiteSpec = z.infer<typeof siteSpecSchema>;
+export type Draft = z.infer<typeof draftSchema>;
 export type Site = z.infer<typeof siteSchema>;

@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TypePicker } from "@/components/builder/type-picker";
 import { ArrowIcon } from "@/components/icons";
 import { BUSINESS_TYPE_LABELS, getPhotoAlt } from "@/lib/site";
-import { store } from "@/lib/storage";
+import { getStore } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const sites = await store.listPublished();
+  const sites = await getStore().listPublished();
 
   return (
     <main className="min-h-screen bg-cream font-sans text-ink">
@@ -15,6 +16,7 @@ export default async function HomePage() {
         <header className="flex items-center justify-between gap-4">
           <Link
             href="/"
+            aria-label="Shyft home"
             className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
           >
             <span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-clay text-sm font-extrabold text-white">
@@ -22,36 +24,64 @@ export default async function HomePage() {
             </span>
             <span className="text-[19px] font-extrabold tracking-[-0.04em]">Shyft</span>
           </Link>
-          <span className="rounded-full border border-line bg-paper px-3.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-fog">
-            Calm theme
-          </span>
+          <a
+            href="#demo-sites"
+            className="rounded-full border border-line bg-paper px-3.5 py-2 text-[11px] font-semibold text-ink transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+          >
+            See demo sites
+          </a>
         </header>
 
-        <section className="pb-10 pt-14 md:pb-16 md:pt-20">
+        <section className="pb-9 pt-12 md:pb-12 md:pt-16">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">
             <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden="true" />
             Websites for local businesses
           </p>
-          <h1 className="mt-4 max-w-[13ch] text-balance text-[clamp(2.6rem,9vw,5rem)] font-extrabold leading-[0.95] tracking-[-0.055em]">
+          <h1 className="mt-4 max-w-[13ch] text-balance text-[clamp(2.45rem,9vw,4.7rem)] font-extrabold leading-[0.95] tracking-[-0.055em]">
             A website that feels like yours.
           </h1>
-          <p className="mt-5 max-w-xl text-[17px] leading-8 text-fog">
-            Owners answer a few simple questions. Shyft writes the words and builds the pages. No
-            prompt writing.
+          <p className="mt-5 max-w-xl text-[16px] leading-7 text-fog md:text-[17px] md:leading-8">
+            Answer a few simple questions. Shyft writes the words and builds the pages. No prompt
+            writing.
           </p>
         </section>
 
-        <section aria-labelledby="demo-sites">
+        <section
+          aria-labelledby="start-heading"
+          className="rounded-[32px] border border-line bg-paper/60 p-5 md:p-8"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">
+            Start here
+          </p>
+          <h2
+            id="start-heading"
+            className="mt-2 text-balance text-[1.75rem] font-extrabold leading-[1.05] tracking-[-0.04em] md:text-[2.25rem]"
+          >
+            What kind of business do you run?
+          </h2>
+          <p className="mt-2 max-w-xl text-[15px] leading-6 text-fog">
+            Tap one to start. You can go back or skip at any time.
+          </p>
+          <div className="mt-6">
+            <TypePicker />
+          </div>
+        </section>
+
+        <section
+          id="demo-sites"
+          aria-labelledby="demo-sites-heading"
+          className="scroll-mt-6 pt-14 md:pt-20"
+        >
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">
                 Demo sites
               </p>
               <h2
-                id="demo-sites"
+                id="demo-sites-heading"
                 className="mt-2 text-2xl font-extrabold tracking-[-0.035em] md:text-3xl"
               >
-                Three local businesses, live.
+                See a finished site.
               </h2>
             </div>
             <p className="hidden text-sm text-fog sm:block">Rendered from seed data.</p>
@@ -91,7 +121,9 @@ export default async function HomePage() {
                         <h3 className="mt-2 text-xl font-extrabold leading-tight tracking-[-0.03em]">
                           {site.profile.name}
                         </h3>
-                        <p className="mt-1 text-sm text-fog">{site.profile.area}</p>
+                        {site.profile.area ? (
+                          <p className="mt-1 text-sm text-fog">{site.profile.area}</p>
+                        ) : null}
                         <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-ink">
                           View site
                           <ArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -106,7 +138,7 @@ export default async function HomePage() {
         </section>
 
         <footer className="mt-14 border-t border-line pt-6 text-sm text-fog md:mt-20">
-          Shyft demo. One theme, three seed businesses.
+          Shyft demo. Three seed sites in the Calm theme.
         </footer>
       </div>
     </main>

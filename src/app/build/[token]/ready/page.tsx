@@ -66,7 +66,9 @@ export default async function ReadyPage({ params }: Props) {
           private. It is your way back in.
         </p>
         <p className="mt-5 rounded-[22px] border border-line bg-paper px-4 py-3.5 text-[14px] font-semibold leading-5 text-ink">
-          Next: pick a look for your site. Your site is not public yet.
+          {site.generation
+            ? "Your site draft is ready. It is not public yet."
+            : "Next: see your site. Your site is not public yet."}
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -188,17 +190,17 @@ export default async function ReadyPage({ params }: Props) {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link
-            href={`/build/${token}?review=1`}
+            href={`/build/${token}/preview`}
             className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-clay px-6 text-[15px] font-bold text-white shadow-[0_16px_30px_-16px_rgba(168,67,42,0.8)] transition-colors hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
           >
-            Change my answers
+            See my site
             <ArrowIcon className="h-4 w-4" />
           </Link>
           <Link
-            href="/"
+            href={`/build/${token}?review=1`}
             className="inline-flex h-14 items-center justify-center rounded-full border border-line bg-paper px-6 text-[15px] font-bold text-ink transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
           >
-            Back to home
+            Change my answers
           </Link>
         </div>
       </main>

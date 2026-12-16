@@ -128,6 +128,14 @@ export const draftSchema = z.object({
   step: z.number().int().min(0).max(20).default(0),
 });
 
+export const generationSourceSchema = z.enum(["gemini", "mock", "template"]);
+
+export const generationSchema = z.object({
+  source: generationSourceSchema,
+  model: z.string().trim().max(80).optional(),
+  generatedAt: z.string(),
+});
+
 export const siteSchema = z
   .object({
     slug: slugSchema.optional(),
@@ -136,6 +144,7 @@ export const siteSchema = z
     spec: siteSpecSchema,
     published: z.boolean(),
     draft: draftSchema.optional(),
+    generation: generationSchema.optional(),
     createdAt: z.string(),
     updatedAt: z.string(),
   })
@@ -164,4 +173,6 @@ export type AboutCopy = z.infer<typeof aboutCopySchema>;
 export type Banner = z.infer<typeof bannerSchema>;
 export type SiteSpec = z.infer<typeof siteSpecSchema>;
 export type Draft = z.infer<typeof draftSchema>;
+export type GenerationSource = z.infer<typeof generationSourceSchema>;
+export type Generation = z.infer<typeof generationSchema>;
 export type Site = z.infer<typeof siteSchema>;

@@ -167,10 +167,17 @@ export function getActiveBanner(
   return { kind: banner.kind, text: banner.text };
 }
 
-export function getRenderableSections(
-  profile: BusinessProfile,
-  spec: SiteSpec,
-): SectionId[] {
+export const SECTION_ORDER: SectionId[] = [
+  "hero",
+  "services",
+  "offer",
+  "about",
+  "gallery",
+  "hours",
+  "contact",
+];
+
+export function getAvailableSections(profile: BusinessProfile): SectionId[] {
   const available: Record<SectionId, boolean> = {
     hero: true,
     services: profile.services.length > 0,
@@ -180,7 +187,15 @@ export function getRenderableSections(
     contact: Boolean(profile.phone || profile.whatsapp || profile.address),
     offer: Boolean(profile.offer),
   };
-  return spec.sections.filter((section) => available[section] && Boolean(spec.copy[section]));
+  return SECTION_ORDER.filter((section) => available[section]);
+}
+
+export function getRenderableSections(
+  profile: BusinessProfile,
+  spec: SiteSpec,
+): SectionId[] {
+  const available = new Set(getAvailableSections(profile));
+  return spec.sections.filter((section) => available.has(section) && Boolean(spec.copy[section]));
 }
 
 export function getPhotoAlt(profile: BusinessProfile, photo: Photo): string {

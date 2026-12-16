@@ -94,4 +94,28 @@
 
 - Options: stop at the last question, or show a saved summary.
 - Choice: the last button saves and opens `/build/[token]/ready`. It lists the saved answers with a link back to review them. The page says the site is not public yet.
-- Reason: Phase 2 can be tested end to end before generation exists. Phase 3 connects the finish action to generation and looks.
+- Reason: Phase 2 can be tested end to end before generation exists. Phase 3 connects the finish action to generation and preview.
+
+## D17. Generation boundary and fact ownership
+
+- Options: let the model write full site content, or let it write only short copy around the owner's facts.
+- Choice: the model returns only a `SiteSpec` as JSON. Code writes phone, WhatsApp, prices, hours, address, offer body and button links from `BusinessProfile`. The prompt leaves out phone, prices, hours and address. It includes service names, strengths, area, offer title and a contact hint. Generated copy is rejected if it has digits, HTML, links or email addresses. After validation, code keeps only sections that have data, puts them in a fixed order, fills any missing section copy from the template, forces the Calm theme and clears the banner.
+- Reason: the model cannot rewrite or invent the facts that matter most. The schema has no fields for reviews, awards or staff claims. Fixed section order and template fill keep the page complete when the model leaves something out.
+
+## D18. Validation, retry and fallback
+
+- Options: trust the model output, show an error to the owner, or validate and fall back to plain copy.
+- Choice: every response is parsed as JSON and checked by `siteSpecSchema`. If it fails, the model gets one retry with the validation error. If the retry fails or the API call fails, the app uses the template copy. The owner sees no raw error. The source (`gemini`, `mock` or `template`) is saved in `site.generation`.
+- Reason: the owner always gets a usable preview. One retry fixes common JSON mistakes without a long wait. The saved source helps debugging and tests.
+
+## D19. Mock generator and template copy
+
+- Options: require a Gemini key, or run without one.
+- Choice: without `GEMINI_API_KEY`, the mock generator returns deterministic template copy for the four business types. The same template is the fallback when Gemini fails. The template uses only profile facts and has no digits in its copy.
+- Reason: the app runs and can be tested offline. The mock is not a separate fake path; it uses the same copy that the fallback uses.
+
+## D20. Finish and preview flow
+
+- Options: stop at the answers summary, or generate and show the site.
+- Choice: the last question button is Build my site. It saves the answers, calls `POST /api/sites/[token]/generate`, then opens `/build/[token]/preview`. The preview shows the Calm theme with a preview bar and links to the answers summary and review mode. If a draft has no generation yet, the preview shows a Build my site button. The generate route needs a business name.
+- Reason: the owner sees the result right after the questions. The preview is still private, and the answers summary stays available for review.

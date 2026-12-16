@@ -73,6 +73,7 @@ export function QuestionFlow({ token, initialProfile, initialStep }: QuestionFlo
   const [step, setStep] = useState(initialStep);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [customService, setCustomService] = useState("");
   const [openTime, setOpenTime] = useState(initialProfile.hours[0]?.open ?? "09:00");
@@ -80,7 +81,7 @@ export function QuestionFlow({ token, initialProfile, initialStep }: QuestionFlo
 
   const question = QUESTIONS[step];
   const lastStep = step === QUESTIONS.length - 1;
-  const blocked = saving || uploading;
+  const blocked = saving || uploading || generating;
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -119,19 +120,31 @@ export function QuestionFlow({ token, initialProfile, initialStep }: QuestionFlo
       setError("Add a business name to continue.");
       return;
     }
+    const finishing = nextStep >= QUESTIONS.length;
+    let saved = false;
     setSaving(true);
     setError(null);
     try {
       await persist(current, nextStep);
-      if (nextStep >= QUESTIONS.length) {
-        router.push(`/build/${token}/ready`);
+      saved = true;
+      if (finishing) {
+        setSaving(false);
+        setGenerating(true);
+        const response = await fetch(`/api/sites/${token}/generate`, { method: "POST" });
+        if (!response.ok) throw new Error("Generate failed");
+        router.push(`/build/${token}/preview`);
         return;
       }
       setStep(nextStep);
     } catch {
-      setError("We could not save your answers. Check your connection and try again.");
+      setError(
+        saved && finishing
+          ? "We could not build your site. Please try again."
+          : "We could not save your answers. Check your connection and try again.",
+      );
     } finally {
       setSaving(false);
+      setGenerating(false);
     }
   }
 
@@ -603,6 +616,10 @@ export function QuestionFlow({ token, initialProfile, initialStep }: QuestionFlo
                   message you for the address.
                 </p>
               ) : null}
+              <p className="mt-4 text-[13px] leading-5 text-fog">
+                Next, we will write your site copy and show you a preview. You can change your
+                answers after.
+              </p>
             </div>
           ) : null}
         </form>
@@ -652,11 +669,13 @@ export function QuestionFlow({ token, initialProfile, initialStep }: QuestionFlo
                   ? "Saving..."
                   : uploading
                     ? "Adding photos..."
-                    : lastStep
-                      ? "Save and finish"
-                      : "Next"}
+                    : generating
+                      ? "Building your site..."
+                      : lastStep
+                        ? "Build my site"
+                        : "Next"}
               </span>
-              {!saving && !uploading ? <ArrowIcon className="h-4 w-4" /> : null}
+              {!saving && !uploading && !generating ? <ArrowIcon className="h-4 w-4" /> : null}
             </button>
           </div>
         </div>

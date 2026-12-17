@@ -122,7 +122,10 @@ export const siteSpecSchema = z
     });
   });
 
-const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase words with hyphens");
+const slugSchema = z
+  .string()
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase words with hyphens");
 
 export const draftSchema = z.object({
   step: z.number().int().min(0).max(20).default(0),

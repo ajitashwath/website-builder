@@ -119,7 +119,7 @@ export const seedSites: Site[] = siteSchema.array().parse([
       mainAction: "call",
     },
     spec: {
-      theme: "calm",
+      theme: "bold",
       sections: ["hero", "services", "about", "gallery", "hours", "contact"],
       copy: {
         hero: {
@@ -198,7 +198,7 @@ export const seedSites: Site[] = siteSchema.array().parse([
       mainAction: "whatsapp",
     },
     spec: {
-      theme: "calm",
+      theme: "editorial",
       sections: ["hero", "services", "about", "gallery", "hours", "contact"],
       copy: {
         hero: {

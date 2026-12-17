@@ -7,8 +7,7 @@ type Props = {
   params: Promise<{ token: string }>;
 };
 
-export async function POST(request: Request, { params }: Props) {
-  void request;
+export async function POST(_request: Request, { params }: Props) {
   const { token } = await params;
   const store = getStore();
 
@@ -25,7 +24,7 @@ export async function POST(request: Request, { params }: Props) {
     const now = new Date().toISOString();
     const updated = siteSchema.parse({
       ...current,
-      spec: result.spec,
+      spec: { ...result.spec, theme: current.spec.theme, banner: current.spec.banner },
       generation: {
         source: result.source,
         model: result.model,
@@ -34,7 +33,9 @@ export async function POST(request: Request, { params }: Props) {
       draft: { step: 8 },
       updatedAt: now,
     });
-    await store.save(updated);
+    if (!await store.saveIfCurrent(updated, current.updatedAt)) {
+      return NextResponse.json({ error: "Your site changed while building. Reload and try again." }, { status: 409 });
+    }
     return NextResponse.json({ ok: true, source: result.source });
   } catch (error) {
     console.error("Failed to generate site", error);

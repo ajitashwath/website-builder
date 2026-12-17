@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./design.css";
 
 @theme {
   --color-cream: #f5efe4;
@@ -24,7 +25,7 @@ html {
 }
 
 body {
-  background: var(--color-cream);
+  background: var(--color-canvas-cream);
   color: var(--color-ink);
 }
 

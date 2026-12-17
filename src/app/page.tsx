@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TypePicker } from "@/components/builder/type-picker";
 import { ArrowIcon } from "@/components/icons";
 import { BUSINESS_TYPE_LABELS, getPhotoAlt } from "@/lib/site";
+import { getThemeName } from "@/lib/themes";
 import { getStore } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -10,56 +11,76 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const sites = await getStore().listPublished();
 
+  const featured = sites.find((site) => site.slug === "miras-hair-studio" && site.profile.photos.length);
+
   return (
-    <main className="min-h-screen bg-cream font-sans text-ink">
-      <div className="mx-auto w-full max-w-[1120px] px-5 py-8 md:px-10 md:py-12">
-        <header className="flex items-center justify-between gap-4">
+    <main className="min-h-screen bg-canvas-cream font-saans text-editorial-ink">
+      <div className="mx-auto w-full max-w-[var(--page-max-width)] px-5 py-5 md:px-10 md:py-8">
+        <header className="flex items-center justify-between gap-4 border-b border-hairline pb-5">
           <Link
             href="/"
             aria-label="Shyft home"
-            className="inline-flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
+            className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-violet"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-[11px] bg-clay text-sm font-extrabold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-carbon text-sm font-light text-white">
               S
             </span>
-            <span className="text-[19px] font-extrabold tracking-[-0.04em]">Shyft</span>
+            <span className="text-[19px] font-light tracking-[-0.04em]">Shyft</span>
           </Link>
           <a
             href="#demo-sites"
-            className="rounded-full border border-line bg-paper px-3.5 py-2 text-[11px] font-semibold text-ink transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            className="rounded-md border border-hairline bg-pure-white px-3.5 py-2 text-[11px] font-medium text-editorial-ink transition-colors hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
           >
             See demo sites
           </a>
         </header>
 
-        <section className="pb-9 pt-12 md:pb-12 md:pt-16">
-          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">
-            <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden="true" />
-            Websites for local businesses
-          </p>
-          <h1 className="mt-4 max-w-[13ch] text-balance text-[clamp(2.45rem,9vw,4.7rem)] font-extrabold leading-[0.95] tracking-[-0.055em]">
-            A website that feels like yours.
-          </h1>
-          <p className="mt-5 max-w-xl text-[16px] leading-7 text-fog md:text-[17px] md:leading-8">
-            Answer a few simple questions. Shyft writes the words and builds the pages. No prompt
-            writing.
-          </p>
+        <section className="grid items-center gap-8 py-12 md:grid-cols-[1.1fr_1fr] md:gap-12 md:py-[var(--section-gap)]">
+          <div>
+            <p className="flex items-center gap-2 text-[11px] font-medium font-saansmono uppercase tracking-caption text-electric-violet">
+              <span className="h-1.5 w-1.5 rounded-md bg-carbon" aria-hidden="true" />
+              Websites for local businesses
+            </p>
+            <h1 className="mt-4 max-w-[13ch] text-balance text-[clamp(3.375rem,7vw,5rem)] font-light leading-display-lg tracking-[-0.03em]">
+              A website that feels like yours.
+            </h1>
+            <p className="mt-5 max-w-xl text-[16px] leading-7 text-graphite md:text-[17px] md:leading-8">
+              Answer a few questions about your business. Shyft builds a site you can edit and share.
+            </p>
+            <a
+              href="#start-heading"
+              className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-md bg-carbon px-5 text-body-sm font-medium text-pure-white hover:bg-iron focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-violet"
+            >
+              Build my site
+              <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          {featured && (
+            <Link href={`/s/${featured.slug}`} className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-violet">
+              <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-stone">
+                <Image src={featured.profile.photos[0].url} alt={getPhotoAlt(featured.profile, featured.profile.photos[0])}
+                  fill priority unoptimized sizes="(min-width: 768px) 48vw, 100vw" className="object-cover" />
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3 font-saansmono text-caption tracking-caption">
+                <span>{featured.profile.name}</span>
+                <span className="flex items-center gap-2 text-electric-violet">View site <ArrowIcon className="size-4" /></span>
+              </div>
+            </Link>
+          )}
         </section>
 
         <section
           aria-labelledby="start-heading"
-          className="rounded-[32px] border border-line bg-paper/60 p-5 md:p-8"
+          className="rounded-md bg-linen p-[var(--card-padding)]"
         >
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">
-            Start here
-          </p>
           <h2
             id="start-heading"
-            className="mt-2 text-balance text-[1.75rem] font-extrabold leading-[1.05] tracking-[-0.04em] md:text-[2.25rem]"
+            tabIndex={-1}
+            className="mt-2 scroll-mt-8 text-balance text-[1.75rem] font-light leading-[1.05] tracking-[-0.04em] md:text-[2.25rem]"
           >
             What kind of business do you run?
           </h2>
-          <p className="mt-2 max-w-xl text-[15px] leading-6 text-fog">
+          <p className="mt-2 max-w-xl text-[15px] leading-6 text-graphite">
             Tap one to start. You can go back or skip at any time.
           </p>
           <div className="mt-6">
@@ -74,21 +95,20 @@ export default async function HomePage() {
         >
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">
+              <p className="text-[11px] font-medium font-saansmono uppercase tracking-caption text-electric-violet">
                 Demo sites
               </p>
               <h2
                 id="demo-sites-heading"
-                className="mt-2 text-2xl font-extrabold tracking-[-0.035em] md:text-3xl"
+                className="mt-2 text-2xl font-light tracking-[-0.035em] md:text-3xl"
               >
                 See a finished site.
               </h2>
             </div>
-            <p className="hidden text-sm text-fog sm:block">Rendered from seed data.</p>
           </div>
 
           {sites.length === 0 ? (
-            <p className="mt-8 rounded-[24px] border border-line bg-paper px-5 py-6 text-fog">
+            <p className="mt-8 rounded-md border border-hairline bg-pure-white px-5 py-6 text-graphite">
               No demo sites are available yet.
             </p>
           ) : (
@@ -97,12 +117,12 @@ export default async function HomePage() {
                 if (!site.slug) return null;
                 const photo = site.profile.photos[0];
                 return (
-                  <li key={site.editToken}>
+                  <li key={site.slug}>
                     <Link
                       href={`/s/${site.slug}`}
-                      className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-line bg-paper shadow-[0_24px_50px_-40px_rgba(37,33,27,0.5)] transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
+                      className="group flex h-full flex-col overflow-hidden rounded-md border border-hairline bg-pure-white transition-transform duration-200 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-violet"
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden bg-sand">
+                      <div className="relative aspect-[4/3] overflow-hidden bg-linen">
                         {photo ? (
                           <Image
                             src={photo.url}
@@ -115,16 +135,16 @@ export default async function HomePage() {
                         ) : null}
                       </div>
                       <div className="flex flex-1 flex-col p-5">
-                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-clay">
-                          {BUSINESS_TYPE_LABELS[site.profile.type]}
+                        <p className="text-[10px] font-medium font-saansmono uppercase tracking-caption text-electric-violet">
+                          {BUSINESS_TYPE_LABELS[site.profile.type]} / {getThemeName(site.spec.theme)}
                         </p>
-                        <h3 className="mt-2 text-xl font-extrabold leading-tight tracking-[-0.03em]">
+                        <h3 className="mt-2 text-xl font-light leading-tight tracking-[-0.03em]">
                           {site.profile.name}
                         </h3>
                         {site.profile.area ? (
-                          <p className="mt-1 text-sm text-fog">{site.profile.area}</p>
+                          <p className="mt-1 text-sm text-graphite">{site.profile.area}</p>
                         ) : null}
-                        <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-ink">
+                        <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-editorial-ink">
                           View site
                           <ArrowIcon className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                         </span>
@@ -137,9 +157,6 @@ export default async function HomePage() {
           )}
         </section>
 
-        <footer className="mt-14 border-t border-line pt-6 text-sm text-fog md:mt-20">
-          Shyft demo. Three seed sites in the Calm theme.
-        </footer>
       </div>
     </main>
   );

@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f5efe4",
+  themeColor: "#faf9f6",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       className={`${dmSans.variable} ${fraunces.variable} ${anton.variable} antialiased`}
     >
-      <body className="min-h-screen bg-cream font-sans text-ink">{children}</body>
+      <body className="min-h-screen bg-canvas-cream font-sans text-ink">{children}</body>
     </html>
   );
 }

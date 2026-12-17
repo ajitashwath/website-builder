@@ -20,9 +20,9 @@ type Props = {
 
 function SummaryCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-[24px] border border-line bg-paper p-5 shadow-[0_18px_40px_-36px_rgba(37,33,27,0.45)]">
-      <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-clay">{title}</h2>
-      <div className="mt-3 text-[15px] leading-6 text-ink">{children}</div>
+    <section className="rounded-md border border-hairline bg-pure-white p-5">
+      <h2 className="text-[10px] font-medium font-saansmono uppercase tracking-caption text-electric-violet">{title}</h2>
+      <div className="mt-3 text-[15px] leading-6 text-editorial-ink">{children}</div>
     </section>
   );
 }
@@ -33,67 +33,70 @@ export default async function ReadyPage({ params }: Props) {
   if (!site) notFound();
 
   const { profile } = site;
+  const isLive = site.published && Boolean(site.slug);
   const hours = [...profile.hours].sort(
     (first, second) => DAY_ORDER.indexOf(first.day) - DAY_ORDER.indexOf(second.day),
   );
 
   return (
-    <div className="min-h-screen bg-cream font-sans text-ink">
+    <div className="min-h-screen bg-canvas-cream font-saans text-editorial-ink">
       <header className="mx-auto flex h-14 w-full max-w-2xl items-center justify-between px-5">
         <Link
           href="/"
           aria-label="Shyft home"
-          className="inline-flex items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
+          className="inline-flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-violet"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-[10px] bg-clay text-[12px] font-extrabold text-white">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-carbon text-[12px] font-light text-white">
             S
           </span>
-          <span className="text-[17px] font-extrabold tracking-[-0.04em]">Shyft</span>
+          <span className="text-[17px] font-light tracking-[-0.04em]">Shyft</span>
         </Link>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sage">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-linen px-3 py-1.5 text-[10px] font-medium font-saansmono uppercase tracking-caption text-iron">
           <CheckIcon className="h-3 w-3" />
           Saved
         </span>
       </header>
 
       <main className="mx-auto w-full max-w-2xl px-5 pb-16 pt-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">Answers</p>
-        <h1 className="mt-3 text-balance text-[2.1rem] font-extrabold leading-[1.02] tracking-[-0.05em] md:text-[2.75rem]">
+        <p className="text-[11px] font-medium font-saansmono uppercase tracking-caption text-electric-violet">Answers</p>
+        <h1 className="mt-3 text-balance text-[2.1rem] font-light leading-[1.02] tracking-[-0.05em] md:text-[2.75rem]">
           That is everything we need.
         </h1>
-        <p className="mt-3 text-[16px] leading-7 text-fog">
+        <p className="mt-3 text-[16px] leading-7 text-graphite">
           Your answers for {profile.name || "your business"} are saved. Keep this page&apos;s link
           private. It is your way back in.
         </p>
-        <p className="mt-5 rounded-[22px] border border-line bg-paper px-4 py-3.5 text-[14px] font-semibold leading-5 text-ink">
-          {site.generation
-            ? "Your site draft is ready. It is not public yet."
-            : "Next: see your site. Your site is not public yet."}
+        <p className="mt-5 rounded-md border border-hairline bg-pure-white px-4 py-3.5 text-[14px] font-medium leading-5 text-editorial-ink">
+          {isLive
+            ? "Your site is live."
+            : site.generation
+              ? "Your site draft is ready. It is not public yet."
+              : "Next: see your site. Your site is not public yet."}
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <SummaryCard title="Business">
-            <p className="text-[18px] font-extrabold leading-6 tracking-[-0.03em]">
+            <p className="text-[18px] font-light leading-6 tracking-[-0.03em]">
               {profile.name || "Name not added"}
             </p>
-            {profile.area ? <p className="mt-1 text-fog">{profile.area}</p> : null}
-            {profile.address ? <p className="mt-1 text-fog">{profile.address}</p> : null}
-            <p className="mt-3 text-[13px] text-fog">
+            {profile.area ? <p className="mt-1 text-graphite">{profile.area}</p> : null}
+            {profile.address ? <p className="mt-1 text-graphite">{profile.address}</p> : null}
+            <p className="mt-3 text-[13px] text-graphite">
               Main button:{" "}
-              <span className="font-semibold text-ink">{getMainActionLabel(profile.mainAction)}</span>
+              <span className="font-medium text-editorial-ink">{getMainActionLabel(profile.mainAction)}</span>
             </p>
           </SummaryCard>
 
           <SummaryCard title="Services">
             {profile.services.length === 0 ? (
-              <p className="text-fog">Not added yet.</p>
+              <p className="text-graphite">Not added yet.</p>
             ) : (
               <ul className="space-y-2">
                 {profile.services.map((service) => (
                   <li key={service.name} className="flex items-start justify-between gap-3">
-                    <span className="font-semibold">{service.name}</span>
+                    <span className="font-medium">{service.name}</span>
                     {service.price ? (
-                      <span className="shrink-0 rounded-full bg-sand px-2.5 py-0.5 text-[12px] font-bold">
+                      <span className="shrink-0 rounded-md bg-linen px-2.5 py-0.5 text-[12px] font-medium">
                         {service.price}
                       </span>
                     ) : null}
@@ -105,13 +108,13 @@ export default async function ReadyPage({ params }: Props) {
 
           <SummaryCard title="Opening hours">
             {hours.length === 0 ? (
-              <p className="text-fog">Not added yet.</p>
+              <p className="text-graphite">Not added yet.</p>
             ) : (
               <dl className="space-y-1.5">
                 {hours.map((entry) => (
                   <div key={entry.day} className="flex items-center justify-between gap-3">
-                    <dt className="font-semibold">{DAY_LABELS[entry.day]}</dt>
-                    <dd className="text-right text-fog">{formatHours(entry)}</dd>
+                    <dt className="font-medium">{DAY_LABELS[entry.day]}</dt>
+                    <dd className="text-right text-graphite">{formatHours(entry)}</dd>
                   </div>
                 ))}
               </dl>
@@ -120,23 +123,23 @@ export default async function ReadyPage({ params }: Props) {
 
           <SummaryCard title="Contact">
             {!profile.phone && !profile.whatsapp ? (
-              <p className="text-fog">Not added yet.</p>
+              <p className="text-graphite">Not added yet.</p>
             ) : (
               <dl className="space-y-2.5">
                 {profile.phone ? (
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-fog">
+                    <dt className="text-[10px] font-medium font-saansmono uppercase tracking-caption text-graphite">
                       Phone
                     </dt>
-                    <dd className="mt-0.5 font-semibold">{profile.phone}</dd>
+                    <dd className="mt-0.5 font-medium">{profile.phone}</dd>
                   </div>
                 ) : null}
                 {profile.whatsapp ? (
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-fog">
+                    <dt className="text-[10px] font-medium font-saansmono uppercase tracking-caption text-graphite">
                       WhatsApp
                     </dt>
-                    <dd className="mt-0.5 font-semibold">{profile.whatsapp}</dd>
+                    <dd className="mt-0.5 font-medium">{profile.whatsapp}</dd>
                   </div>
                 ) : null}
               </dl>
@@ -145,17 +148,17 @@ export default async function ReadyPage({ params }: Props) {
 
           <SummaryCard title="Photos">
             {profile.photos.length === 0 ? (
-              <p className="text-fog">Not added yet.</p>
+              <p className="text-graphite">Not added yet.</p>
             ) : (
               <>
-                <p className="text-[13px] text-fog">
+                <p className="text-[13px] text-graphite">
                   {profile.photos.length} {profile.photos.length === 1 ? "photo" : "photos"} added
                 </p>
                 <ul className="mt-3 grid grid-cols-3 gap-2">
                   {profile.photos.map((photo, index) => (
                     <li
                       key={`${photo.url}-${index}`}
-                      className="relative aspect-square overflow-hidden rounded-[14px] border border-line bg-sand"
+                      className="relative aspect-square overflow-hidden rounded-md border border-hairline bg-linen"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -172,15 +175,15 @@ export default async function ReadyPage({ params }: Props) {
 
           <SummaryCard title="What makes you different">
             {profile.strengths.length === 0 ? (
-              <p className="text-fog">Not added yet.</p>
+              <p className="text-graphite">Not added yet.</p>
             ) : (
               <ul className="space-y-2">
                 {profile.strengths.map((strength) => (
                   <li key={strength} className="flex items-start gap-2">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-linen text-iron">
                       <CheckIcon className="h-3 w-3" />
                     </span>
-                    <span className="font-semibold">{strength}</span>
+                    <span className="font-medium">{strength}</span>
                   </li>
                 ))}
               </ul>
@@ -190,15 +193,15 @@ export default async function ReadyPage({ params }: Props) {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link
-            href={`/build/${token}/preview`}
-            className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-clay px-6 text-[15px] font-bold text-white shadow-[0_16px_30px_-16px_rgba(168,67,42,0.8)] transition-colors hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            href={isLive && site.slug ? `/s/${site.slug}` : `/build/${token}/preview`}
+            className="inline-flex h-14 items-center justify-center gap-2 rounded-md bg-carbon px-6 text-[15px] font-medium text-white transition-colors hover:bg-iron focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
           >
-            See my site
+            {isLive ? "See my live site" : "See my site"}
             <ArrowIcon className="h-4 w-4" />
           </Link>
           <Link
             href={`/build/${token}?review=1`}
-            className="inline-flex h-14 items-center justify-center rounded-full border border-line bg-paper px-6 text-[15px] font-bold text-ink transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
+            className="inline-flex h-14 items-center justify-center rounded-md border border-hairline bg-pure-white px-6 text-[15px] font-medium text-editorial-ink transition-colors hover:bg-linen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet"
           >
             Change my answers
           </Link>

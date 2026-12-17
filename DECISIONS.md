@@ -15,7 +15,7 @@
 ## D3. Theme system
 
 - Options: color skins on one layout, or separate layout and type systems.
-- Choice: three themes named Calm, Editorial and Bold. Phase 1 builds Calm. Fonts are DM Sans (body), Fraunces (editorial serif) and Anton (bold display).
+- Choice: three themes named Calm, Editorial and Bold. Phase 1 builds Calm; Phase 5 adds Editorial and Bold with their own layouts and type. Fonts are DM Sans (body), Fraunces (editorial serif) and Anton (bold display).
 - Reason: owners pick a feeling, not a color. Themes must differ in layout and type to make that choice real.
 
 ## D4. Storage
@@ -82,7 +82,7 @@
 
 - Options: Supabase only, local only, or a switch behind `SiteStore`.
 - Choice: `getStore()` returns the Supabase adapter when `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set. Otherwise it returns the local JSON adapter. The Supabase table is `sites` with lookup columns and the full validated site in `data` jsonb. Photos go to the public `photos` bucket. RLS is on and no public policies are added because only the server uses the service role key. `supabase/schema.sql` creates the table and bucket.
-- Reason: local work needs no keys, and hosted work switches by env only. The Supabase path is not tested yet because no project keys exist. Seeding Supabase and deploy happen in Phase 4.
+- Reason: local work needs no keys, and hosted work switches by env only. The Supabase path is not tested yet because no project keys exist. Phase 4 adds the seed script and deploy steps.
 
 ## D15. Photo upload
 
@@ -99,7 +99,7 @@
 ## D17. Generation boundary and fact ownership
 
 - Options: let the model write full site content, or let it write only short copy around the owner's facts.
-- Choice: the model returns only a `SiteSpec` as JSON. Code writes phone, WhatsApp, prices, hours, address, offer body and button links from `BusinessProfile`. The prompt leaves out phone, prices, hours and address. It includes service names, strengths, area, offer title and a contact hint. Generated copy is rejected if it has digits, HTML, links or email addresses. After validation, code keeps only sections that have data, puts them in a fixed order, fills any missing section copy from the template, forces the Calm theme and clears the banner.
+- Choice: the model returns only a `SiteSpec` as JSON. Code writes phone, WhatsApp, prices, hours, address, offer body and button links from `BusinessProfile`. The prompt leaves out phone, prices, hours and address. It includes service names, strengths, area, offer title and a contact hint. Generated copy is rejected if it has digits, HTML, links or email addresses. After validation, code keeps only sections that have data, puts them in a fixed order, fills any missing section copy from the template, sets the Calm theme in the generated spec and clears the banner. The generate route then restores the owner's currently chosen theme so regeneration does not reset the look.
 - Reason: the model cannot rewrite or invent the facts that matter most. The schema has no fields for reviews, awards or staff claims. Fixed section order and template fill keep the page complete when the model leaves something out.
 
 ## D18. Validation, retry and fallback
@@ -117,5 +117,35 @@
 ## D20. Finish and preview flow
 
 - Options: stop at the answers summary, or generate and show the site.
-- Choice: the last question button is Build my site. It saves the answers, calls `POST /api/sites/[token]/generate`, then opens `/build/[token]/preview`. The preview shows the Calm theme with a preview bar and links to the answers summary and review mode. If a draft has no generation yet, the preview shows a Build my site button. The generate route needs a business name.
+- Choice: the last question button is Build my site. It saves the answers, calls `POST /api/sites/[token]/generate`, then opens `/build/[token]/preview`. The preview shows the Calm theme with a preview bar and a link to review mode. If a draft has no generation yet, the preview shows a Build my site button. The generate route needs a business name.
 - Reason: the owner sees the result right after the questions. The preview is still private, and the answers summary stays available for review.
+
+## D21. Publish and slugs
+
+- Options: let the owner type a slug, use a random id, or build a slug from the business name.
+- Choice: publishing needs a business name and a generated site. The slug is built from the name, lowercased with accents removed and non letters replaced by hyphens. The base is capped at 48 characters. If the slug is taken, the app tries `-2`, `-3` and so on, then adds a short random suffix. Publishing again keeps the existing slug. The public page is `/s/[slug]` and published sites appear on the home page.
+- Reason: owners get a readable link without extra work. Keeping the slug on republish means shared links and QR codes do not break.
+
+## D22. Share page and QR code
+
+- Options: show the link in a small box, or give the owner a share page with a QR code and WhatsApp.
+- Choice: after publishing, `/build/[token]/published` shows the full link, a copy button, a QR code, a download link for the QR PNG and a WhatsApp share button. The full link is built from the request host and protocol headers. The QR code is made on the server with the `qrcode` package as a PNG data URL. The page is set to `noindex` and needs the secret edit token.
+- Reason: owners can share the link on a phone or print the QR code. The page works on localhost, tunnels and Vercel without a fixed site URL.
+
+## D23. Deploy and seed
+
+- Options: keep local files in production, or use Supabase and a seed script.
+- Choice: deploy on Vercel with Supabase. `scripts/seed.ts` loads `.env.local` with `@next/env`, checks for Supabase variables and upserts the three seed sites. `npm run seed` runs it with `tsx`, added as a dev dependency. Vercel needs the Supabase and Gemini variables. The local JSON store and `public/uploads` stay for development only.
+- Reason: Vercel disks are temporary, so sites and photos must live in Supabase. The seed script makes the demo sites available on the deployed link.
+
+## D24. Looks picker and layout themes
+
+- Options: a simple color switch, or separate layouts with a picker.
+- Choice: three layouts named Calm, Editorial and Bold. Calm is warm and rounded with one column. Editorial is serif with fine rules and a 12-column desktop grid. Bold is Anton display type with high contrast blocks. The preview toolbar has a Looks button that opens a bottom sheet on mobile and a centered modal on desktop, each showing a small layout thumbnail. Choosing a look PATCHes the theme and refreshes the preview. The owner can switch looks any time without regenerating copy.
+- Reason: owners pick a feeling, not a color. Separate layouts make the choice visible. The picker reuses the existing PATCH route, so no new API is needed.
+
+## D25. Tap-to-edit and undo
+
+- Options: a separate edit form, or inline editing on the preview.
+- Choice: the preview toolbar has an Edit text toggle. When on, every copy field shows a pencil and opens a bottom sheet on mobile or a centered modal on desktop for that field. Facts such as phone, prices, hours, address, offer title and body, name, area, services and strengths are not editable inline. Saving PATCHes the spec and refreshes the preview. An Undo button restores the previous spec from an in-memory stack and PATCHes it back. Only copy fields and banner text are editable.
+- Reason: owners fix a word without leaving the preview. Keeping facts out of inline edit protects the data copied from answers. The undo stack stays in the browser, so it is simple and does not need new storage.

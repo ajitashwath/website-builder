@@ -42,6 +42,16 @@ export const supabaseStore: SiteStore = {
     return data ? siteSchema.parse(data.data) : null;
   },
 
+  async getBySlug(slug) {
+    const { data, error } = await db()
+      .from("sites")
+      .select("data")
+      .eq("slug", slug)
+      .maybeSingle();
+    check(error, "read");
+    return data ? siteSchema.parse(data.data) : null;
+  },
+
   async getByEditToken(token) {
     const { data, error } = await db()
       .from("sites")
@@ -67,6 +77,17 @@ export const supabaseStore: SiteStore = {
         { onConflict: "edit_token" },
       );
     check(error, "save");
+  },
+
+  async saveIfCurrent(site, updatedAt) {
+    const parsed = siteSchema.parse(site);
+    const { data, error } = await db().from("sites")
+      .update({ data: parsed, updated_at: parsed.updatedAt })
+      .eq("edit_token", parsed.editToken)
+      .eq("data->>updatedAt", updatedAt)
+      .select("edit_token");
+    check(error, "dashboard save");
+    return data?.length === 1;
   },
 
   async putPhoto(photo) {

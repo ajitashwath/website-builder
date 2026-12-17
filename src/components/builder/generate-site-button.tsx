@@ -37,7 +37,7 @@ export function GenerateSiteButton({ token }: { token: string }) {
         type="button"
         onClick={() => void generate()}
         disabled={busy}
-        className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-clay px-6 text-[15px] font-bold text-white shadow-[0_16px_30px_-16px_rgba(168,67,42,0.8)] transition-colors hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+        className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-md bg-carbon px-6 text-[15px] font-medium text-white transition-colors hover:bg-iron focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-violet disabled:cursor-wait disabled:opacity-60 sm:w-auto"
       >
         <span>{busy ? "Building your site..." : "Build my site"}</span>
         {!busy ? <ArrowIcon className="h-4 w-4" /> : null}
@@ -45,7 +45,7 @@ export function GenerateSiteButton({ token }: { token: string }) {
       {error ? (
         <p
           role="alert"
-          className="mt-4 rounded-[18px] bg-[#f7dfd8] px-4 py-3 text-[13px] font-medium leading-5 text-[#7a2c19]"
+          className="mt-4 rounded-md bg-linen px-4 py-3 text-[13px] font-medium leading-5 text-iron"
         >
           {error}
         </p>

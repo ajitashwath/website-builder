@@ -44,26 +44,26 @@ export function TypePicker() {
               type="button"
               onClick={() => void start(type)}
               disabled={pending !== null}
-              className="group relative flex min-h-[152px] flex-col items-start justify-between rounded-[26px] border border-line bg-paper p-4 text-left shadow-[0_20px_45px_-38px_rgba(37,33,27,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:border-ink/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0 md:min-h-[168px] md:p-5"
+              className="group relative flex min-h-[152px] flex-col items-start justify-between rounded-md border border-hairline bg-pure-white p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-editorial-ink/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-electric-violet disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0 md:min-h-[168px] md:p-5"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sand text-clay">
+              <span className="flex h-11 w-11 items-center justify-center rounded-md bg-linen text-electric-violet">
                 <TypeIcon type={type} className="h-5 w-5" />
               </span>
               {busy ? (
                 <span
-                  className="absolute right-4 top-4 h-5 w-5 animate-spin rounded-full border-2 border-clay/25 border-t-clay"
+                  className="absolute right-4 top-4 h-5 w-5 animate-spin rounded-full border-2 border-electric-violet/25 border-t-electric-violet"
                   aria-hidden="true"
                 />
               ) : (
-                <span className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-full border border-line text-fog transition-colors group-hover:border-clay group-hover:bg-clay group-hover:text-white">
+                <span className="absolute right-4 top-4 flex h-7 w-7 items-center justify-center rounded-md border border-hairline text-graphite transition-colors group-hover:border-electric-violet group-hover:bg-carbon group-hover:text-white">
                   <ArrowIcon className="h-3.5 w-3.5" />
                 </span>
               )}
               <span className="mt-5 block">
-                <span className="block text-[17px] font-extrabold tracking-[-0.03em] text-ink">
+                <span className="block text-[17px] font-light tracking-[-0.03em] text-editorial-ink">
                   {config.label}
                 </span>
-                <span className="mt-1 block text-[12px] leading-4 text-fog">{config.blurb}</span>
+                <span className="mt-1 block text-[12px] leading-4 text-graphite">{config.blurb}</span>
               </span>
             </button>
           );
@@ -71,14 +71,14 @@ export function TypePicker() {
       </div>
 
       {pending ? (
-        <p role="status" className="mt-4 text-center text-sm font-medium text-fog">
+        <p role="status" className="mt-4 text-center text-sm font-medium text-graphite">
           Setting up your site...
         </p>
       ) : null}
       {error ? (
         <p
           role="alert"
-          className="mt-4 rounded-[18px] bg-[#f7dfd8] px-4 py-3 text-center text-sm font-medium text-[#7a2c19]"
+          className="mt-4 rounded-md bg-linen px-4 py-3 text-center text-sm font-medium text-iron"
         >
           {error}
         </p>

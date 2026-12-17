@@ -1,6 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
 import { ActionIcon, ArrowIcon, CheckIcon, ClockIcon, MegaphoneIcon } from "@/components/icons";
+import type { CopyTarget } from "@/lib/copy";
 import type { SectionId, Site } from "@/lib/schemas";
 import {
   DAY_LABELS,
@@ -13,6 +12,13 @@ import {
   getRenderableSections,
   type SiteAction,
 } from "@/lib/site";
+import {
+  ActionLink,
+  BuiltWithShyft,
+  CopyText,
+  MobileActionBar,
+  SitePhoto,
+} from "./theme-parts";
 
 const SHELL = "mx-auto w-full max-w-[1120px] px-5 md:px-10";
 
@@ -23,50 +29,18 @@ function ActionButton({
   action: SiteAction;
   tone?: "clay" | "paper";
 }) {
-  const external = action.external
-    ? { target: "_blank", rel: "noopener noreferrer" }
-    : {};
   const colors =
     tone === "clay"
       ? "bg-clay text-white hover:bg-clay-dark focus-visible:outline-clay"
       : "bg-paper text-ink hover:bg-sand focus-visible:outline-paper";
   return (
-    <a
-      href={action.href}
-      {...external}
+    <ActionLink
+      action={action}
       className={`inline-flex h-14 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${colors}`}
     >
       <span>{action.label}</span>
       <ArrowIcon className="h-4 w-4" />
-    </a>
-  );
-}
-
-function Photo({
-  src,
-  alt,
-  className,
-  sizes,
-  eager = false,
-}: {
-  src: string;
-  alt: string;
-  className: string;
-  sizes: string;
-  eager?: boolean;
-}) {
-  return (
-    <div className={`relative overflow-hidden bg-sand ${className}`}>
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        unoptimized
-        sizes={sizes}
-        loading={eager ? "eager" : "lazy"}
-        className="object-cover"
-      />
-    </div>
+    </ActionLink>
   );
 }
 
@@ -74,27 +48,43 @@ function SectionHead({
   kicker,
   heading,
   intro,
+  editable,
+  headingTarget,
+  introTarget,
 }: {
   kicker: string;
   heading: string;
   intro?: string;
+  editable: boolean;
+  headingTarget: CopyTarget;
+  introTarget: CopyTarget;
 }) {
   return (
     <div className="md:grid md:grid-cols-[0.85fr_1.15fr] md:items-end md:gap-10">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">{kicker}</p>
-        <h2 className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink md:text-[2.75rem]">
-          {heading}
-        </h2>
+        <CopyText
+          editable={editable}
+          as="h2"
+          target={headingTarget}
+          value={heading}
+          className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink md:text-[2.75rem]"
+        />
       </div>
       {intro ? (
-        <p className="mt-3 max-w-xl text-[16px] leading-7 text-fog md:mt-0">{intro}</p>
+        <CopyText
+          editable={editable}
+          as="p"
+          target={introTarget}
+          value={intro}
+          className="mt-3 max-w-xl text-[16px] leading-7 text-fog md:mt-0"
+        />
       ) : null}
     </div>
   );
 }
 
-export function CalmSite({ site }: { site: Site }) {
+export function CalmSite({ site, editable = false }: { site: Site; editable?: boolean }) {
   const { profile, spec } = site;
   const copy = spec.copy;
   const visible = getRenderableSections(profile, spec);
@@ -135,7 +125,12 @@ export function CalmSite({ site }: { site: Site }) {
             ) : (
               <MegaphoneIcon className="mt-0.5 h-4 w-4 shrink-0" />
             )}
-            <p>{banner.text}</p>
+            <CopyText
+              editable={editable}
+              as="span"
+              target={{ section: "banner", field: "text" }}
+              value={banner.text}
+            />
           </div>
         </div>
       ) : null}
@@ -152,14 +147,27 @@ export function CalmSite({ site }: { site: Site }) {
             <div>
               <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-clay">
                 <span className="h-1.5 w-1.5 rounded-full bg-clay" aria-hidden="true" />
-                {copy.hero.eyebrow}
+                <CopyText
+                  editable={editable}
+                  as="span"
+                  target={{ section: "hero", field: "eyebrow" }}
+                  value={copy.hero.eyebrow}
+                />
               </p>
-              <h1 className="mt-4 text-balance text-[clamp(2.35rem,10.5vw,4.15rem)] font-extrabold leading-[0.97] tracking-[-0.055em] text-ink">
-                {copy.hero.headline}
-              </h1>
-              <p className="mt-5 max-w-[34rem] text-[17px] leading-7 text-fog md:mt-6 md:text-lg md:leading-8">
-                {copy.hero.body}
-              </p>
+              <CopyText
+                editable={editable}
+                as="h1"
+                target={{ section: "hero", field: "headline" }}
+                value={copy.hero.headline}
+                className="mt-4 text-balance text-[clamp(2.35rem,10.5vw,4.15rem)] font-extrabold leading-[0.97] tracking-[-0.055em] text-ink"
+              />
+              <CopyText
+                editable={editable}
+                as="p"
+                target={{ section: "hero", field: "body" }}
+                value={copy.hero.body}
+                className="mt-5 max-w-[34rem] text-[17px] leading-7 text-fog md:mt-6 md:text-lg md:leading-8"
+              />
               {action ? (
                 <div className="mt-7 hidden md:block">
                   <ActionButton action={action} />
@@ -167,7 +175,7 @@ export function CalmSite({ site }: { site: Site }) {
               ) : null}
             </div>
             {heroPhoto ? (
-              <Photo
+              <SitePhoto
                 src={heroPhoto.url}
                 alt={heroPhoto.alt}
                 sizes="(min-width: 768px) 46vw, 100vw"
@@ -185,6 +193,9 @@ export function CalmSite({ site }: { site: Site }) {
             kicker="Services"
             heading={copy.services.heading}
             intro={copy.services.intro}
+            editable={editable}
+            headingTarget={{ section: "services", field: "heading" }}
+            introTarget={{ section: "services", field: "intro" }}
           />
           <ul className="mt-7 grid gap-3 md:mt-10 md:grid-cols-2">
             {profile.services.map((service, index) => (
@@ -212,18 +223,26 @@ export function CalmSite({ site }: { site: Site }) {
               aria-hidden="true"
             />
             <div className="relative">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
-                {copy.offer.heading}
-              </p>
+              <CopyText
+                editable={editable}
+                as="p"
+                target={{ section: "offer", field: "heading" }}
+                value={copy.offer.heading}
+                className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75"
+              />
               <h2 className="mt-3 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] md:text-[2.7rem]">
                 {profile.offer.title}
               </h2>
             </div>
             <div className="relative mt-4 md:mt-0">
               {copy.offer.intro ? (
-                <p className="text-[16px] font-semibold leading-7 text-white">
-                  {copy.offer.intro}
-                </p>
+                <CopyText
+                  editable={editable}
+                  as="p"
+                  target={{ section: "offer", field: "intro" }}
+                  value={copy.offer.intro}
+                  className="text-[16px] font-semibold leading-7 text-white"
+                />
               ) : null}
               <p className="mt-1.5 text-[16px] leading-7 text-white/85">{profile.offer.body}</p>
             </div>
@@ -236,12 +255,22 @@ export function CalmSite({ site }: { site: Site }) {
           <div className="md:grid md:grid-cols-[0.85fr_1.15fr] md:gap-12">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-clay">About</p>
-              <h2 className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink md:text-[2.75rem]">
-                {copy.about.heading}
-              </h2>
+              <CopyText
+                editable={editable}
+                as="h2"
+                target={{ section: "about", field: "heading" }}
+                value={copy.about.heading}
+                className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink md:text-[2.75rem]"
+              />
             </div>
             <div className="mt-4 md:mt-0">
-              <p className="text-[17px] leading-8 text-fog">{copy.about.body}</p>
+              <CopyText
+                editable={editable}
+                as="p"
+                target={{ section: "about", field: "body" }}
+                value={copy.about.body}
+                className="text-[17px] leading-8 text-fog"
+              />
               {profile.strengths.length > 0 ? (
                 <ul className="mt-6 flex flex-wrap gap-2.5">
                   {profile.strengths.map((strength) => (
@@ -268,6 +297,9 @@ export function CalmSite({ site }: { site: Site }) {
             kicker="Photos"
             heading={copy.gallery.heading}
             intro={copy.gallery.intro}
+            editable={editable}
+            headingTarget={{ section: "gallery", field: "heading" }}
+            introTarget={{ section: "gallery", field: "intro" }}
           />
           <div className="mt-7 grid grid-cols-2 gap-3 md:mt-10 md:gap-5">
             {photos.map((photo, index) => {
@@ -276,7 +308,7 @@ export function CalmSite({ site }: { site: Site }) {
                 ? "col-span-2 aspect-[16/9] md:aspect-[21/9]"
                 : "aspect-[4/5] md:aspect-[4/3]";
               return (
-                <Photo
+                <SitePhoto
                   key={`${photo.url}-${index}`}
                   src={photo.url}
                   alt={photo.alt}
@@ -296,11 +328,21 @@ export function CalmSite({ site }: { site: Site }) {
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sage">
                 Opening hours
               </p>
-              <h2 className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink md:text-[2.75rem]">
-                {copy.hours.heading}
-              </h2>
+              <CopyText
+                editable={editable}
+                as="h2"
+                target={{ section: "hours", field: "heading" }}
+                value={copy.hours.heading}
+                className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-ink md:text-[2.75rem]"
+              />
               {copy.hours.intro ? (
-                <p className="mt-4 text-[16px] leading-7 text-fog">{copy.hours.intro}</p>
+                <CopyText
+                  editable={editable}
+                  as="p"
+                  target={{ section: "hours", field: "intro" }}
+                  value={copy.hours.intro}
+                  className="mt-4 text-[16px] leading-7 text-fog"
+                />
               ) : null}
             </div>
             <dl className="mt-6 self-center overflow-hidden rounded-[24px] bg-paper/75 px-5 md:mt-0">
@@ -327,11 +369,21 @@ export function CalmSite({ site }: { site: Site }) {
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/55">
                 Contact
               </p>
-              <h2 className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-paper md:text-[2.75rem]">
-                {copy.contact.heading}
-              </h2>
+              <CopyText
+                editable={editable}
+                as="h2"
+                target={{ section: "contact", field: "heading" }}
+                value={copy.contact.heading}
+                className="mt-2 text-balance text-[2rem] font-extrabold leading-[1.02] tracking-[-0.04em] text-paper md:text-[2.75rem]"
+              />
               {copy.contact.intro ? (
-                <p className="mt-4 text-[16px] leading-7 text-paper/70">{copy.contact.intro}</p>
+                <CopyText
+                  editable={editable}
+                  as="p"
+                  target={{ section: "contact", field: "intro" }}
+                  value={copy.contact.intro}
+                  className="mt-4 text-[16px] leading-7 text-paper/70"
+                />
               ) : null}
               {action ? (
                 <div className="mt-7">
@@ -345,9 +397,7 @@ export function CalmSite({ site }: { site: Site }) {
                   <li key={row.kind}>
                     <a
                       href={row.href}
-                      {...(row.external
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
+                      {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       className="flex items-center gap-4 rounded-[22px] border border-white/10 bg-white/[0.06] px-4 py-4 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
                     >
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-paper">
@@ -381,47 +431,16 @@ export function CalmSite({ site }: { site: Site }) {
             {profile.area}
           </p>
         ) : null}
-        <Link
-          href="/"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-full text-xs font-semibold text-fog underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay"
-        >
-          Built with Shyft
-          <ArrowIcon className="h-3 w-3" />
-        </Link>
+        <BuiltWithShyft className="mt-5 inline-flex items-center gap-1.5 rounded-full text-xs font-semibold text-fog underline decoration-line underline-offset-4 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-clay" />
       </footer>
 
-      {action ? (
-        <nav
-          aria-label="Quick contact"
-          className="fixed inset-x-0 bottom-0 z-50 bg-linear-to-t from-cream via-cream to-transparent px-4 pt-10 md:hidden"
-          style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
-        >
-          <div className="mx-auto flex max-w-md items-center gap-2">
-            <a
-              href={action.href}
-              {...(action.external
-                ? { target: "_blank", rel: "noopener noreferrer" }
-                : {})}
-              className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-clay px-5 text-[15px] font-bold tracking-[-0.01em] text-white shadow-[0_16px_30px_-14px_rgba(168,67,42,0.75)] transition-colors hover:bg-clay-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
-            >
-              <span>{action.label}</span>
-              <ArrowIcon className="h-4 w-4" />
-            </a>
-            {quickAction ? (
-              <a
-                href={quickAction.href}
-                {...(quickAction.external
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-                aria-label={quickAction.ariaLabel}
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-line bg-paper text-ink shadow-[0_16px_30px_-16px_rgba(37,33,27,0.45)] transition-colors hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay"
-              >
-                <ActionIcon kind={quickAction.kind} className="h-5 w-5" />
-              </a>
-            ) : null}
-          </div>
-        </nav>
-      ) : null}
+      <MobileActionBar
+        action={action}
+        quickAction={quickAction}
+        className="bg-linear-to-t from-cream via-cream to-transparent"
+        buttonClassName="bg-clay text-white shadow-[0_16px_30px_-14px_rgba(168,67,42,0.75)] transition-colors hover:bg-clay-dark focus-visible:outline-clay"
+        quickClassName="border border-line bg-paper text-ink transition-colors hover:bg-sand focus-visible:outline-clay"
+      />
     </div>
   );
 }

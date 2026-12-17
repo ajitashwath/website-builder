@@ -1,12 +1,41 @@
 # Shyft
 
-A guided website builder for owners of small local service businesses. Owners answer simple questions instead of writing AI prompts.
+Shyft helps a local business owner publish a website by answering eight questions. A salon owner can pick services, add prices and photos, and choose how customers should get in touch. The builder handles the prompt, page structure and publishing.
 
-Phase 7 applies the supplied editorial design system to Shyft's home page, builder and owner dashboard. The reference is in `DESIGN.md`, the source tokens are in `design.tokens.json`, and the Tailwind implementation is in `src/app/design.css`. Spacing utilities use a `design-` prefix to coexist with the existing Tailwind scale.
+[Open the hosted builder](https://shyft-phi.vercel.app/) or explore a [salon](https://shyft-phi.vercel.app/s/miras-hair-studio), [repair shop](https://shyft-phi.vercel.app/s/oakline-bike-repair) or [tutor](https://shyft-phi.vercel.app/s/bright-path-tutoring). The hosted builder uses Gemini 3.5 Flash-Lite. The three example sites use curated seed data.
 
-Phase 6 adds an owner dashboard for updating a published site. Open **Owner dashboard** on the share page and bookmark the private link. Each form saves directly to the live site. Owners can update service prices and weekly hours, add or remove an offer, and display a notice or a closure until their next local midnight.
+## Try the owner workflow
+
+1. Choose **Tutor**, enter a fictional business name, select Maths tutoring and add a price. Set opening days and a contact method.
+2. Choose **Build my site**, switch layouts under **Looks**, then edit the headline and try **Undo**.
+3. Choose **Publish** to create a public page. Open the public link in a second tab. The share page also provides a downloadable QR code and a WhatsApp link.
+4. Open **Owner dashboard** and bookmark its private URL. Change the price or select **Closed today**, save, and refresh the public page. The closure expires at the next midnight in the owner's browser time zone.
+
+## Architecture and trade-offs
+
+- **Guided intake.** Four business types share a fixed sequence with different service and strength suggestions. Structured answers let owners skip optional questions and resume from a saved step. Adding a new industry requires writing its options and fallback copy.
+- **Generation.** Next.js server routes pass selected facts to Gemini through the Google Gen AI SDK. Zod validates the JSON against a TypeScript schema. React renders approved sections. Keeping contact links, prices and schedules in the profile lets the dashboard change those facts without another model call.
+- **Presentation.** Tailwind CSS and three React layouts let owners compare the same content in different designs. The builder's visual reference and tokens are in [DESIGN.md](DESIGN.md) and [design.tokens.json](design.tokens.json).
+- **Persistence.** The same storage interface supports local JSON for a quick trial and Supabase Postgres and Storage for Vercel. Request-time rendering shows saved changes on the next page load. A stable slug keeps printed QR codes useful after an edit.
+
+See [the decision log](DECISIONS.md) for alternatives considered and implementation details.
+
+## AI tools used during development
+
+Codex assisted with browser testing, the dashboard, applying the supplied design reference, deployment and regression fixes. For example, testing a failed preview save led to keeping the editor open and updating undo history only after a successful save. A regression test now checks that rebuilding a site preserves the owner's notice and chosen layout. The Codebuff image tool produced three seed photos. Gemini is the optional runtime copywriter.
+
+The [redacted development conversations](AI-CHAT-HISTORY.md) cover the available Codex sessions from Phase 5 onward. Earlier Freebuff messages were unavailable in the local project history.
+
+## Known limitations
+
+- If generation fails, template copy can repeat across businesses. A successful preview alone does not establish that Gemini ran. Check the generation response's `source` for `gemini`, `mock` or `template`.
+- Anyone holding the private edit URL can edit the site. There is no account recovery. Published sites appear on the homepage and uploaded images are public. Use fictional data for demos.
+- Regeneration can replace manually edited wording. Undo history lasts only for the current preview session. Dashboard saves go live immediately.
+- The builder supports four business categories and one opening interval per day. It provides contact links and has no booking or payment system.
 
 ## Run locally
+
+Use Node.js 22.12 or newer and npm. The local demo runs without credentials.
 
 ```bash
 npm install
@@ -54,6 +83,8 @@ Every type gets the same 8 questions, with its own service and strength chips: n
 - Every response is checked by Zod. If it fails, the model gets one retry with the validation error. If the retry fails or the API call fails, the app uses plain template copy. The owner never sees a raw error.
 - Without `GEMINI_API_KEY`, the mock generator returns the same plain template copy for the business type. With a key, the app uses `@google/genai` and `GEMINI_MODEL` (default `gemini-3.8-flash`).
 - The preview uses one of three layouts (Calm, Editorial, Bold). The owner can switch looks in the preview without regenerating. The saved generation source is stored in `site.generation`.
+
+The hosted deployment sets `GEMINI_MODEL=gemini-3.5-flash-lite`. In a production test, the API and Supabase both reported `gemini`, and the preview rendered the generated headline alongside the original $37 tutoring price. The initial Flash model exceeded the 20-second request timeout during testing.
 
 ## Publish and share
 
@@ -103,7 +134,7 @@ Copy `.env.example` to `.env.local` when keys are needed.
 - `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_PHOTOS_BUCKET` switch storage to Supabase.
 - `SHYFT_DATA_DIR` can move the local data folder.
 
-If your shell already has `GEMINI_API_KEY`, it takes priority over `.env.local`. Unset it or set it to empty to use the mock generator.
+An existing shell variable takes priority over `.env.local`. In PowerShell, run `Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue` before `npm run dev` to use the project key for that session. Leave the key empty in both places for mock generation.
 
 ## Structure
 
